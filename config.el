@@ -70,13 +70,13 @@
 ;; ~/nixos/home/evie.nix) flips and then calls `evie/sync-theme' on the
 ;; running daemon.
 (defun evie/system-theme ()
-  (if (equal (file-symlink-p "~/.config/theme/current") "light") 'ef-day 'ef-autumn))
+  (if (equal (file-symlink-p "~/.config/theme/current") "light") 'ef-day 'ef-bio))
 (defun evie/sync-theme ()
   (interactive)
   (mapc #'disable-theme custom-enabled-themes)
   (load-theme (setq doom-theme (evie/system-theme)) t))
 (setq doom-theme (evie/system-theme))
-(setq modus-themes-to-toggle '(ef-autumn ef-day))
+(setq modus-themes-to-toggle '(ef-bio ef-day))
 (map! "<f5>" #'ef-themes-toggle)
 
 ;; This determines the style of line numbers in effect. If set to `nil', line
