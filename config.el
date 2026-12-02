@@ -100,6 +100,11 @@
 (setq org-agenda-include-diary t)
 (setq org-roam-directory "~/org/roam/")
 
+(after! org-agenda
+  (setq org-agenda-span 'week
+        org-agenda-start-on-weekday 1 ;; monday
+        org-agenda-start-day nil))
+
 (setq org-roam-dailies-capture-templates
       '(("d" "default" entry "* %<%I:%M %p> %?"
          :target (file+head "%<%Y-%m-%d>.org"
@@ -134,7 +139,7 @@
                 "* TODO %?\n%i" :prepend t)
               (assoc-delete-all "t" org-capture-templates))))
 
-;; Digital declutter (2026-11-09 to 2026-12-08). Remove once it's over.
+;; Digital declutter (2026-12-01 to 2026-12-30). Remove once it's over.
 (defun evie/open-declutter ()
   (interactive)
   (find-file "~/org/declutter.org"))
@@ -627,3 +632,54 @@ the scrollback (like `clear -x' vs `clear')."
           `(("h" "~/"               "Home")
             ("s" "~/school/"         "School")
             ("d" "~/Downloads/"     "Downloads"))))
+
+;;; LLM
+
+;;; LLM on the thinkcentre
+(use-package! gptel
+  :config
+  (setq gptel-model 'qwen3-server
+        gptel-backend
+        (gptel-make-ollama "thinkcentre"
+          :host "192.168.1.5:11434"          ; or "thinkcentre:11434" if that resolves
+          :stream t
+          :models '(qwen3-server qwen3:4b)
+          :request-params '(:think :json-false))
+        gptel-default-mode 'org-mode
+        gptel-directives
+        '((default . "You are a concise assistant. Answer in under 200 words unless asked for detail.")
+          (c       . "Expert in C17 and POSIX. Be concise. Point out undefined behavior explicitly. Reference man pages or standard sections.")
+          (nix     . "Expert in NixOS with flakes on nixos-unstable. Be concise. Only use option names you are sure exist; say when unsure. Prefer the nix CLI over nix-env/channels.")
+          (linux   . "Expert Linux/Unix systems administrator. Be concise. Prefer standard tools and explain flags."))))
+
+(use-package! minuet
+  :defer t
+  :config
+  (setq minuet-provider 'openai-fim-compatible
+        minuet-n-completions 1
+        minuet-context-window 768)
+  (plist-put minuet-openai-fim-compatible-options :end-point "http://192.168.1.5:11434/v1/completions")
+  (plist-put minuet-openai-fim-compatible-options :name "Ollama")
+  (plist-put minuet-openai-fim-compatible-options :api-key "TERM")
+  (plist-put minuet-openai-fim-compatible-options :model "qwen2.5-coder:1.5b")
+  (minuet-set-optional-options minuet-openai-fim-compatible-options :max_tokens 64))
+
+;; Keybindings
+(map! :leader
+      (:prefix ("l" . "llm")
+       :desc "Chat buffer"        "l" #'gptel
+       :desc "Send region/buffer" "s" #'gptel-send
+       :desc "Menu"               "m" #'gptel-menu
+       :desc "Add file/buffer"    "a" #'gptel-add
+       :desc "Add file"           "f" #'gptel-add-file
+       :desc "Rewrite region"     "r" #'gptel-rewrite
+       :desc "Code suggestion"    "c" #'minuet-show-suggestion))
+
+(map! :i "M-y" #'minuet-complete-with-minibuffer)
+(after! minuet
+  (map! :map minuet-active-mode-map
+        "M-p" #'minuet-previous-suggestion
+        "M-n" #'minuet-next-suggestion
+        "M-A" #'minuet-accept-suggestion
+        "M-a" #'minuet-accept-suggestion-line
+        "M-e" #'minuet-dismiss-suggestion))

@@ -20,6 +20,8 @@
 (package! speed-type)
 (package! rainbow-mode)
 
+(package! minuet)
+
 ;; To install a package:
 ;;
 ;;   1. Declare them here in a `package!' statement,
