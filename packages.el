@@ -22,6 +22,11 @@
 
 (package! minuet)
 
+;; ghostel comes from nixpkgs (programs.emacs.extraPackages in ~/nixos) so its
+;; native module is built against the running emacs. evil-ghostel still comes
+;; from doom's pin.
+(package! ghostel :built-in 'prefer)
+
 ;; To install a package:
 ;;
 ;;   1. Declare them here in a `package!' statement,

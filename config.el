@@ -619,6 +619,10 @@ the scrollback (like `clear -x' vs `clear')."
 ;; here makes `ghostel--anchor-window' fall back to whole-line anchoring: the
 ;; first grid row sits at the window top and the spare pixels go below the last
 ;; row, like a real terminal.
+;; the module is provided by nix; never prompt to download/compile one.
+;; set before load since ghostel checks for the module while loading.
+(setq ghostel-module-auto-install nil)
+
 (after! ghostel
   (defadvice! +evie/ghostel-no-scrollback-peek-a (&rest _)
     :override #'ghostel--balance-top-pad
