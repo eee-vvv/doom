@@ -139,7 +139,7 @@
                 "* TODO %?\n%i" :prepend t)
               (assoc-delete-all "t" org-capture-templates))))
 
-;; Digital declutter (2026-12-17 to 2027-01-15). Remove once it's over.
+;; Digital declutter (2026-12-16 to 2027-01-14). Remove once it's over.
 (defun evie/open-declutter ()
   (interactive)
   (find-file "~/org/declutter.org"))
