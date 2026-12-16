@@ -139,7 +139,7 @@
                 "* TODO %?\n%i" :prepend t)
               (assoc-delete-all "t" org-capture-templates))))
 
-;; Digital declutter (2026-12-01 to 2026-12-30). Remove once it's over.
+;; Digital declutter (2026-12-17 to 2027-01-15). Remove once it's over.
 (defun evie/open-declutter ()
   (interactive)
   (find-file "~/org/declutter.org"))
@@ -232,6 +232,10 @@
 (use-package! eglot-java
   :hook ((java-mode . eglot-java-mode)
          (java-ts-mode . eglot-java-mode)))
+
+;; ELFEED
+(after! elfeed
+  (setq elfeed-search-filter "@2-weeks-ago +unread"))
 
 ;; LEETCODE
 (use-package! leetcode
